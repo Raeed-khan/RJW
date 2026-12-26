@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEGOTIUM - Xiangman Sheet</title>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(250, 204, 21, 0.14), transparent 42%),
+        radial-gradient(circle at 88% 92%, rgba(37, 99, 235, 0.16), transparent 46%),
+        linear-gradient(160deg, #070d18 0%, #0f172a 45%, #111c33 100%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+
+    /* ============ TOPBAR 3D ============ */
+    .topbar {
+      position: relative;
+      background: linear-gradient(135deg, #070d18 0%, #1e293b 50%, #070d18 100%);
+      color: #f8fafc;
+      text-align: center;
+      padding: 26px 12px 20px;
+      border-bottom: 4px solid #facc15;
+      box-shadow:
+        0 14px 44px rgba(0, 0, 0, 0.65),
+        inset 0 -2px 0 rgba(250, 204, 21, 0.35);
+      overflow: hidden;
+    }
+    .topbar::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.22), transparent 62%);
+      pointer-events: none;
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: 34px;
+      letter-spacing: 6px;
+      font-weight: 900;
+      background: linear-gradient(180deg, #fff7cc 0%, #facc15 45%, #b8860b 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 12px rgba(250, 204, 21, 0.4));
+      position: relative;
+    }
+    .topbar p {
+      margin: 6px 0 0;
+      font-size: 12px;
+      letter-spacing: 3px;
+      color: #cbd5e1;
+      font-weight: 700;
+      position: relative;
+    }
+    .topbar .badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 5px 16px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(250, 204, 21, 0.28), rgba(250, 204, 21, 0.08));
+      border: 1px solid rgba(250, 204, 21, 0.6);
+      font-size: 11px;
+      color: #facc15;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      box-shadow:
+        0 6px 16px rgba(250, 204, 21, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      position: relative;
+    }
+
+    /* ============ CONTAINER 3D ============ */
+    .container {
+      max-width: 1180px;
+      margin: 30px auto 50px;
+      background: linear-gradient(180deg, #ffffff 0%, #eef2f7 100%);
+      border-radius: 24px;
+      padding: 30px 32px;
+      box-shadow:
+        0 34px 70px rgba(0, 0, 0, 0.6),
+        0 12px 24px rgba(0, 0, 0, 0.35),
+        inset 0 2px 0 rgba(255, 255, 255, 0.95);
+      border: 1px solid #e2e8f0;
+      position: relative;
+    }
+    .container::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 7px;
+      border-radius: 24px 24px 0 0;
+      background: linear-gradient(90deg, #facc15, #f59e0b, #fde047, #facc15);
+      background-size: 200% auto;
+      animation: goldFlow 4s linear infinite;
+    }
+    @keyframes goldFlow {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    /* ============ META PANEL 3D ============ */
+    .meta-panel {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 20px 22px;
+      margin-bottom: 22px;
+      box-shadow:
+        0 10px 24px rgba(15, 23, 42, 0.09),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 22px; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #64748b;
+      margin-bottom: 7px;
+    }
+    .field input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      color: #0f172a;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+      box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.07);
+      transition: all 0.2s ease;
+    }
+    .field input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.16), inset 0 2px 5px rgba(15, 23, 42, 0.07);
+      transform: translateY(-1px);
+    }
+
+    /* ============ SHEET HEADER ============ */
+    .sheet-header {
+      text-align: center;
+      margin: 6px 0 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .sheet-header h2 {
+      margin: 0;
+      font-size: 26px;
+      color: #0f172a;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.85), 0 5px 14px rgba(15, 23, 42, 0.1);
+    }
+    .sheet-header small {
+      display: inline-block;
+      margin-top: 6px;
+      color: #64748b;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* ============ SUMMARY 3D CARDS ============ */
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 22px; }
+    .summary-card {
+      position: relative;
+      background: linear-gradient(180deg, #ffffff 0%, #eef2f7 100%);
+      border-radius: 18px;
+      padding: 18px 20px;
+      border: 1px solid #e2e8f0;
+      border-left: 5px solid #cbd5e1;
+      box-shadow:
+        0 14px 28px rgba(15, 23, 42, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .summary-card:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow:
+        0 22px 40px rgba(15, 23, 42, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .summary-card span {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .summary-card strong {
+      display: block;
+      font-size: 26px;
+      margin-top: 8px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+    .card-out { border-left-color: #ef4444; }
+    .card-out strong { color: #dc2626; text-shadow: 0 2px 12px rgba(220, 38, 38, 0.28); }
+    .card-in { border-left-color: #22c55e; }
+    .card-in strong { color: #16a34a; text-shadow: 0 2px 12px rgba(22, 163, 74, 0.28); }
+    .card-bal { border-left-color: #0f172a; }
+    .card-bal strong { color: #0f172a; text-shadow: 0 2px 12px rgba(15, 23, 42, 0.22); }
+
+    /* ============ TOOLBAR 3D ============ */
+    .toolbar {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      box-shadow:
+        0 10px 24px rgba(15, 23, 42, 0.09),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .date-controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .date-controls label { font-size: 13px; font-weight: 800; color: #475569; }
+    .date-controls select {
+      margin-left: 6px;
+      padding: 8px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.07);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .date-controls select:focus {
+      outline: none;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.16);
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* ============ 3D BUTTONS ============ */
+    .btn {
+      position: relative;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.6px;
+      transition: transform 0.12s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      box-shadow:
+        0 6px 0 rgba(0, 0, 0, 0.2),
+        0 12px 22px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+    }
+    .btn::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -60%;
+      width: 60%; height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.55s ease;
+    }
+    .btn:hover::after { left: 120%; }
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.2),
+        0 4px 10px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .btn-yellow { background: linear-gradient(180deg, #fde047 0%, #facc15 50%, #eab308 100%); color: #0f172a; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45); }
+    .btn-dark { background: linear-gradient(180deg, #334155 0%, #0f172a 100%); color: #f8fafc; }
+    .btn-green { background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%); color: #ffffff; }
+    .btn-blue { background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%); color: #ffffff; }
+    .btn-wa { background: linear-gradient(180deg, #4ade80 0%, #22c55e 60%, #15803d 100%); color: #ffffff; }
+
+    /* ============ TABLE 3D ============ */
+    .table-wrap {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      overflow-x: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 18px;
+      box-shadow:
+        0 14px 30px rgba(15, 23, 42, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 820px; }
+    thead th {
+      background: linear-gradient(180deg, #fde047 0%, #facc15 60%, #eab308 100%);
+      color: #0f172a;
+      font-weight: 900;
+      padding: 14px 10px;
+      border-bottom: 2px solid #ca8a04;
+      border-right: 1px solid #fde047;
+      text-align: center;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+    }
+    tbody tr.opening-row td {
+      background: linear-gradient(180deg, #dbeafe 0%, #bfdbfe 100%);
+      font-weight: 800;
+    }
+    tbody tr:nth-child(even):not(.opening-row) td { background: #eff6ff; }
+    tbody tr:nth-child(odd):not(.opening-row) td { background: #ffffff; }
+    tbody tr:hover:not(.opening-row) td {
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+      box-shadow: inset 0 0 0 1px rgba(2, 132, 199, 0.28);
+    }
+    td {
+      border-bottom: 1px solid #e2e8f0;
+      border-right: 1px solid #e2e8f0;
+      padding: 7px 8px;
+      font-size: 14px;
+      text-align: center;
+      transition: background 0.2s ease;
+    }
+    td input, td select {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 14px;
+      padding: 6px 8px;
+      outline: none;
+      border-radius: 8px;
+      color: #0f172a;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+    td input:focus, td select:focus {
+      background: #ffffff;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16), inset 0 2px 5px rgba(15, 23, 42, 0.07);
+    }
+    td input.num { text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .other-input {
+      margin-top: 6px;
+      background: #ffffff !important;
+      border: 1px solid #0284c7 !important;
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.14);
+    }
+    .balance-cell {
+      font-weight: 800;
+      text-align: center;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+    .balance-cell.negative { color: #dc2626; text-shadow: 0 2px 10px rgba(220, 38, 38, 0.28); }
+    .del-btn {
+      background: linear-gradient(180deg, #fecaca 0%, #fee2e2 100%);
+      color: #dc2626;
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      padding: 6px 11px;
+      cursor: pointer;
+      font-weight: 900;
+      box-shadow: 0 3px 0 rgba(220, 38, 38, 0.28), 0 5px 12px rgba(220, 38, 38, 0.16);
+      transition: all 0.15s ease;
+    }
+    .del-btn:hover {
+      background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 0 rgba(185, 28, 28, 0.38), 0 9px 18px rgba(220, 38, 38, 0.32);
+    }
+    .del-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(185, 28, 28, 0.38); }
+
+    /* ============ PREMIUM RAEED KHAN CREDIT (ONLY SCREEN) ============ */
+    .dev-credit {
+      position: relative;
+      text-align: center;
+      margin-top: 28px;
+      padding: 20px 22px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #070d18 0%, #1e293b 50%, #070d18 100%);
+      border: 1px solid rgba(250, 204, 21, 0.5);
+      box-shadow:
+        0 18px 44px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 0 34px rgba(250, 204, 21, 0.2);
+      overflow: hidden;
+      animation: floatCredit 4s ease-in-out infinite;
+    }
+    @keyframes floatCredit {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .dev-credit::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(120deg, transparent 20%, rgba(250, 204, 21, 0.38) 50%, transparent 80%);
+      animation: shine 3.2s linear infinite;
+    }
+    @keyframes shine {
+      0% { left: -100%; }
+      100% { left: 100%; }
+    }
+    .dev-credit::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.2), transparent 62%);
+      pointer-events: none;
+    }
+    .dev-credit .credit-inner {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .dev-credit .crown {
+      font-size: 22px;
+      filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.95));
+      animation: pulseCrown 1.6s ease-in-out infinite;
+    }
+    @keyframes pulseCrown {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+    .dev-credit .credit-text {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      background: linear-gradient(90deg, #fff7cc 0%, #facc15 40%, #f59e0b 70%, #fff7cc 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientMove 3s linear infinite;
+      text-transform: uppercase;
+    }
+    @keyframes gradientMove {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+    .dev-credit .credit-sub {
+      display: block;
+      margin-top: 4px;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: #94a3b8;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    /* ============ RESPONSIVE ============ */
+    @media (max-width: 820px) {
+      .meta-grid, .summary-grid { grid-template-columns: 1fr; }
+      .container { padding: 18px 16px; margin: 12px; }
+      .topbar h1 { font-size: 26px; letter-spacing: 4px; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .btn-group { justify-content: center; }
+      .dev-credit .credit-text { font-size: 13px; letter-spacing: 1px; }
+    }
+
+    /* ============ PRINT ============ */
+    @media print {
+      body { background: #ffffff; }
+      .topbar, .meta-panel, .toolbar, .del-btn, .dev-credit { display: none !important; }
+      .container {
+        box-shadow: none; border: none; margin: 0; padding: 0; max-width: 100%;
+        background: #ffffff;
+      }
+      .container::before { display: none; }
+      .table-wrap { overflow: visible; border: none; box-shadow: none; }
+      table { min-width: 0; }
+      .summary-grid { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h1>NEGOTIUM</h1>
+    <p>TAX &amp; ACCOUNTANCY SERVICES</p>
+    <div class="badge">&#9733; Jawad Ali &#9733;</div>
+  </div>
+
+  <div class="container">
+    <div class="meta-panel">
+      <div class="meta-grid">
+        <div class="field"><label>Office Name</label><input type="text" id="officeName" value="NEGOTIUM - Tax & Accountancy Services" oninput="updateHeader()" /></div>
+        <div class="field"><label>Registration / NTN Number</label><input type="text" id="regNo" value="khan 1234" oninput="updateHeader()" /></div>
+        <div class="field"><label>Office Address / Phone</label><input type="text" id="officeAddress" value="Buner, KPK" oninput="updateHeader()" /></div>
+        <div class="field"><label>Sheet Title</label><input type="text" id="sheetTitle" value="xiangman engeenring machinary" oninput="updateHeader()" /></div>
+      </div>
+    </div>
+
+    <div class="sheet-header">
+      <h2 id="displayTitle">xiangman engeenring machinary</h2>
+      <small id="displaySub">Reg No: khan 1234 | NEGOTIUM - Tax &amp; Accountancy Services</small>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-card card-out"><span>Total Amount Out</span><strong id="sumOut">0.0</strong></div>
+      <div class="summary-card card-in"><span>Total Amount In</span><strong id="sumIn">0.0</strong></div>
+      <div class="summary-card card-bal"><span>Closing Balance</span><strong id="sumBal">0.0</strong></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="date-controls">
+        <label>Year:
+          <select id="yearSelect">
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+          </select>
+        </label>
+        <label>Month:
+          <select id="monthSelect">
+            <option value="0">January</option><option value="1">February</option><option value="2">March</option>
+            <option value="3" selected>April</option><option value="4">May</option><option value="5">June</option>
+            <option value="6">July</option><option value="7">August</option><option value="8">September</option>
+            <option value="9">October</option><option value="10">November</option><option value="11">December</option>
+          </select>
+        </label>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-yellow" onclick="generateMonthSheet()">SHEET BANAYEIN</button>
+        <button class="btn btn-dark" onclick="addRow()">+ NEW ROW</button>
+        <button class="btn btn-green" onclick="exportStyledExcel()">EXCEL &#11015;</button>
+        <button class="btn btn-blue" onclick="exportPDF()">PDF &#128196;</button>
+        <button class="btn btn-wa" onclick="shareWhatsApp()">WHATSAPP &#128172;</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="ledgerTable">
+        <thead>
+          <tr>
+            <th style="width: 14%;">Date</th>
+            <th style="width: 36%;">Reason</th>
+            <th style="width: 15%;">Amount Out</th>
+            <th style="width: 15%;">Amount In</th>
+            <th style="width: 15%;">Balance</th>
+            <th style="width: 5%;">X</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr class="opening-row">
+            <td></td>
+            <td>Openning Balance</td>
+            <td></td>
+            <td></td>
+            <td><input type="number" class="num grid-cell" data-r="0" data-c="4" id="openingBalance" value="0" oninput="recalc()" /></td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Yeh credit sirf screen par show hoga -->
+    <div class="dev-credit">
+      <div class="credit-inner">
+        <span class="crown">&#128081;</span>
+        <span class="credit-text">Developed by Certified Hacker Raeed Khan</span>
+        <span class="crown">&#128081;</span>
+      </div>
+      <span class="credit-sub">The Member of CYBER PAKISTAN AND UNODC</span>
+    </div>
+  </div>
+
+  <script>
+    const REASONS = [
+      'Food', 'Water and Security', 'Water bottle', 'Disc', 'Tax and Data Package', 'Wash', 'Hardware',
+      'switch Compressor', 'Compressor', 'Paint Gun', 'Meal allawonce', 'logo', 'Paints', 'Vegetables',
+      'Fuel', 'Meat', 'Bolts', 'Petrol', 'oil change and Car service', 'Cement Screw Conveyor (motor Gear)',
+      'Bucket', 'paper copy', 'Glass', 'cold drinks', 'Fan', 'Hanger', 'coil', 'MAsala', 'internet',
+      'room rent', 'sheet', 'Bathroom acessories', 'Oil', 'Metal sheet', 'M tag', 'toilet supply',
+      'Biscuit', 'not specified', 'vavoline', 'belt', 'pizza', 'fruits', 'medicines', 'challan motorway',
+      'mosqueto protector', 'car rent', 'crane rent', 'reparing', 'plambing tools', 'sheets, beds', 'fish',
+      'electronics', 'gas cylinder', 'O2 cylider', 'tea', 'carpet', 'wood boards', 'pickup rent',
+      'air coolar', 'electricity bill', 'Employees salaries', 'Administrative salaries', 'guard salaries',
+      'prefabricated room', 'iron sheet', 'table', 'utensils', 'tools', 'bank deposite', 'Other'
+    ];
+
+    const NAV_COLS = [0, 1, 2, 3];
+
+    let rows = [
+      { date: '24/4/2026', reason: 'Food', customReason: '', amountOut: 2000, amountIn: 0 },
+      { date: '24/04/2026', reason: 'Water and Security', customReason: '', amountOut: 4400, amountIn: 0 },
+      { date: '27/04/2026', reason: 'Water bottle', customReason: '', amountOut: 1200, amountIn: 0 }
+    ];
+
+    function getFinalReason(r) {
+      return r.reason === 'Other' ? ((r.customReason || '').trim() || 'Other') : (r.reason || '');
+    }
+
+    function buildReasonOptions(selected) {
+      let html = '<option value="">-- Select Reason --</option>';
+      REASONS.forEach((item) => {
+        const sel = item === selected ? 'selected' : '';
+        html += `<option value="${item.replace(/"/g, '&quot;')}" ${sel}>${item}</option>`;
+      });
+      return html;
+    }
+
+    function updateHeader() {
+      const title = document.getElementById('sheetTitle').value || 'Sheet';
+      const regNo = document.getElementById('regNo').value || '';
+      const office = document.getElementById('officeName').value || '';
+      document.getElementById('displayTitle').textContent = title;
+      document.getElementById('displaySub').textContent = `Reg No: ${regNo} | ${office}`;
+    }
+
+    function formatNum(num) {
+      return Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    }
+
+    function focusCell(r, c) {
+      const target = document.querySelector(`.grid-cell[data-r="${r}"][data-c="${c}"]`);
+      if (target) {
+        target.focus();
+        if (target.type === 'text') {
+          const len = target.value.length;
+          target.setSelectionRange(len, len);
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function attachGridNavigation() {
+      const cells = document.querySelectorAll('.grid-cell');
+      cells.forEach((el) => {
+        el.onkeydown = (e) => {
+          const r = parseInt(el.dataset.r, 10);
+          const c = parseInt(el.dataset.c, 10);
+
+          if (r === 0 && c === 4) {
+            if (e.key === 'ArrowDown' || e.key === 'Enter') {
+              e.preventDefault();
+              focusCell(1, 2) || focusCell(1, 0);
+            } else if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              focusCell(rows.length >= 1 ? 1 : 0, 3);
+            }
+            return;
+          }
+
+          if (e.key === 'ArrowDown' && el.tagName !== 'SELECT') {
+            e.preventDefault();
+            focusCell(r + 1, c);
+          } else if (e.key === 'ArrowUp' && el.tagName !== 'SELECT') {
+            e.preventDefault();
+            if (r === 1) focusCell(0, 4);
+            else focusCell(r - 1, c);
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (!focusCell(r + 1, c)) {
+              addRow();
+              setTimeout(() => focusCell(rows.length, c), 0);
+            }
+          } else if (e.key === 'ArrowRight') {
+            const atEnd = el.tagName === 'SELECT' || el.type !== 'text' || el.selectionStart === el.value.length;
+            if (e.altKey || atEnd) {
+              e.preventDefault();
+              const idx = NAV_COLS.indexOf(c);
+              if (idx >= 0 && idx + 1 < NAV_COLS.length) focusCell(r, NAV_COLS[idx + 1]);
+              else focusCell(r + 1, 0);
+            }
+          } else if (e.key === 'ArrowLeft') {
+            const atStart = el.tagName === 'SELECT' || el.type !== 'text' || el.selectionStart === 0;
+            if (e.altKey || atStart) {
+              e.preventDefault();
+              const idx = NAV_COLS.indexOf(c);
+              if (idx > 0) focusCell(r, NAV_COLS[idx - 1]);
+              else if (r > 1) focusCell(r - 1, 3);
+              else focusCell(0, 4);
+            }
+          }
+        };
+      });
+    }
+
+    function onReasonChange(idx, val) {
+      rows[idx].reason = val;
+      if (val !== 'Other') rows[idx].customReason = '';
+      renderTable();
+      if (val === 'Other') {
+        setTimeout(() => {
+          const customEl = document.getElementById(`custom-reason-${idx}`);
+          if (customEl) customEl.focus();
+        }, 0);
+      }
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('tableBody');
+      const openingVal = parseFloat(document.getElementById('openingBalance').value) || 0;
+      while (tbody.rows.length > 1) tbody.deleteRow(1);
+
+      let running = openingVal;
+      rows.forEach((r, idx) => {
+        const outNum = parseFloat(r.amountOut) || 0;
+        const inNum = parseFloat(r.amountIn) || 0;
+        running = running - outNum + inNum;
+        const gridRow = idx + 1;
+
+        const customBox = r.reason === 'Other'
+          ? `<input id="custom-reason-${idx}" class="other-input" type="text" value="${(r.customReason || '').replace(/"/g, '&quot;')}" placeholder="Apna reason likhein..." oninput="rows[${idx}].customReason=this.value" />`
+          : '';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><input class="grid-cell" data-r="${gridRow}" data-c="0" type="text" value="${r.date}" oninput="rows[${idx}].date=this.value" /></td>
+          <td>
+            <select class="grid-cell" data-r="${gridRow}" data-c="1" onchange="onReasonChange(${idx}, this.value)">
+              ${buildReasonOptions(r.reason)}
+            </select>
+            ${customBox}
+          </td>
+          <td><input class="grid-cell num" data-r="${gridRow}" data-c="2" type="number" value="${r.amountOut === '' ? '' : r.amountOut}" placeholder="0" oninput="rows[${idx}].amountOut=this.value; recalc()" /></td>
+          <td><input class="grid-cell num" data-r="${gridRow}" data-c="3" type="number" value="${r.amountIn === '' ? '' : r.amountIn}" placeholder="0" oninput="rows[${idx}].amountIn=this.value; recalc()" /></td>
+          <td class="balance-cell ${running < 0 ? 'negative' : ''}" id="bal-${idx}">${formatNum(running)}</td>
+          <td><button class="del-btn" onclick="deleteRow(${idx})">X</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+      attachGridNavigation();
+      recalc();
+    }
+
+    function recalc() {
+      const openingVal = parseFloat(document.getElementById('openingBalance').value) || 0;
+      let running = openingVal, totalOut = 0, totalIn = 0;
+
+      rows.forEach((r, idx) => {
+        const outNum = parseFloat(r.amountOut) || 0;
+        const inNum = parseFloat(r.amountIn) || 0;
+        totalOut += outNum; totalIn += inNum;
+        running = running - outNum + inNum;
+
+        const cell = document.getElementById(`bal-${idx}`);
+        if (cell) {
+          cell.textContent = formatNum(running);
+          cell.className = 'balance-cell' + (running < 0 ? ' negative' : '');
+        }
+      });
+
+      document.getElementById('sumOut').textContent = formatNum(totalOut);
+      document.getElementById('sumIn').textContent = formatNum(totalIn);
+      const sumBal = document.getElementById('sumBal');
+      sumBal.textContent = formatNum(running);
+      sumBal.style.color = running < 0 ? '#dc2626' : '#0f172a';
+    }
+
+    function addRow() {
+      const year = document.getElementById('yearSelect').value;
+      const month = parseInt(document.getElementById('monthSelect').value, 10) + 1;
+      rows.push({ date: `1/${month}/${year}`, reason: '', customReason: '', amountOut: '', amountIn: '' });
+      renderTable();
+    }
+
+    function deleteRow(idx) {
+      rows.splice(idx, 1);
+      renderTable();
+    }
+
+    function generateMonthSheet() {
+      const year = parseInt(document.getElementById('yearSelect').value, 10);
+      const month = parseInt(document.getElementById('monthSelect').value, 10);
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      rows = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        rows.push({ date: `${d}/${month + 1}/${year}`, reason: '', customReason: '', amountOut: '', amountIn: '' });
+      }
+      renderTable();
+    }
+
+    async function exportStyledExcel() {
+      const title = document.getElementById('sheetTitle').value || 'Sheet';
+      const regNo = document.getElementById('regNo').value || '';
+      const office = document.getElementById('officeName').value || '';
+      const openingVal = parseFloat(document.getElementById('openingBalance').value) || 0;
+
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet('Sheet1');
+
+      ws.mergeCells('A1:E1');
+      ws.getCell('A1').value = title;
+      ws.getCell('A1').font = { name: 'Calibri', size: 16, bold: true };
+      ws.getCell('A1').alignment = { horizontal: 'center', vertical: 'middle' };
+
+      ws.mergeCells('A2:E2');
+      ws.getCell('A2').value = `Reg No: ${regNo} | ${office}`;
+      ws.getCell('A2').alignment = { horizontal: 'center' };
+
+      const headerRow = ws.getRow(4);
+      headerRow.values = ['Date', 'Reason', 'Amount Out', 'Amount In', 'Balance'];
+      headerRow.eachCell((cell) => {
+        cell.font = { bold: true, color: { argb: 'FF111827' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFACC15' } };
+        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        cell.border = { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } };
+      });
+
+      const openRow = ws.getRow(5);
+      openRow.values = ['', 'Openning Balance', '', '', openingVal];
+      openRow.eachCell((cell, col) => {
+        cell.font = { bold: true };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDBEAFE' } };
+        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        cell.border = { top: { style: 'thin', color: { argb: 'FFCBD5E1' } }, bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } } };
+        if (col === 5) cell.numFmt = '#,##0.0';
+      });
+
+      let running = openingVal;
+      rows.forEach((r, idx) => {
+        const rowNum = 6 + idx;
+        const outNum = r.amountOut === '' ? 0 : (parseFloat(r.amountOut) || 0);
+        const inNum = r.amountIn === '' ? 0 : (parseFloat(r.amountIn) || 0);
+        running = running - outNum + inNum;
+
+        const row = ws.getRow(rowNum);
+        row.values = [r.date, getFinalReason(r), r.amountOut === '' ? null : outNum, r.amountIn === '' ? null : inNum, { formula: `E${rowNum - 1}-C${rowNum}+D${rowNum}`, result: running }];
+        const fillColor = idx % 2 === 0 ? 'FFE0F2FE' : 'FFF0F9FF';
+        row.eachCell({ includeEmpty: true }, (cell, col) => {
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fillColor } };
+          cell.alignment = { horizontal: 'center', vertical: 'middle' };
+          cell.border = { top: { style: 'thin', color: { argb: 'FFCBD5E1' } }, bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } } };
+          if (col >= 3) cell.numFmt = '#,##0.0';
+        });
+      });
+
+      const lastRow = 6 + rows.length;
+      const totRow = ws.getRow(lastRow);
+      totRow.values = ['', 'TOTAL', { formula: `SUM(C6:C${lastRow - 1})` }, { formula: `SUM(D6:D${lastRow - 1})` }, { formula: `E${lastRow - 1}` }];
+      totRow.eachCell((cell, col) => {
+        cell.font = { bold: true };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF08A' } };
+        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        if (col >= 3) cell.numFmt = '#,##0.0';
+      });
+
+      // Credit Row hata diya gaya hai taake Excel clean rahe
+
+      ws.columns = [{ width: 15 }, { width: 38 }, { width: 16 }, { width: 16 }, { width: 18 }];
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${title.toLowerCase().replace(/\s+/g, '-')}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const title = document.getElementById('sheetTitle').value || 'Sheet';
+      const openingVal = parseFloat(document.getElementById('openingBalance').value) || 0;
+      doc.setFontSize(15);
+      doc.text(title, 105, 16, { align: 'center' });
+
+      const body = [['', 'Openning Balance', '', '', formatNum(openingVal)]];
+      let running = openingVal, totalOut = 0, totalIn = 0;
+      rows.forEach((r) => {
+        const outNum = parseFloat(r.amountOut) || 0;
+        const inNum = parseFloat(r.amountIn) || 0;
+        totalOut += outNum; totalIn += inNum;
+        running = running - outNum + inNum;
+        body.push([r.date, getFinalReason(r), formatNum(outNum), formatNum(inNum), formatNum(running)]);
+      });
+      body.push(['', 'TOTAL', formatNum(totalOut), formatNum(totalIn), formatNum(running)]);
+
+      doc.autoTable({
+        startY: 24,
+        head: [['Date', 'Reason', 'Amount Out', 'Amount In', 'Balance']],
+        body,
+        styles: { halign: 'center' },
+        headStyles: { fillColor: [250, 204, 21], textColor: [15, 23, 42], halign: 'center' }
+      });
+      // PDF se bhi credit hata diya gaya hai
+      doc.save(`${title.toLowerCase().replace(/\s+/g, '-')}.pdf`);
+    }
+
+    function shareWhatsApp() {
+      const title = document.getElementById('sheetTitle').value || 'Sheet';
+      // WhatsApp message clean rakha hai
+      const msg = `*${title}*\nTotal Out: ${document.getElementById('sumOut').textContent}\nTotal In: ${document.getElementById('sumIn').textContent}\nClosing Balance: ${document.getElementById('sumBal').textContent}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>
